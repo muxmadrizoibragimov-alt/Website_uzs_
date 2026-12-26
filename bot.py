@@ -1,3 +1,4 @@
+from aiohttp import web 
 import asyncio
 import logging
 import os
@@ -164,7 +165,28 @@ async def fallback_handler(message: types.Message):
 async def main():
     bot = Bot(token=TOKEN)
     await dp.start_polling(bot)
+import os
+from aiohttp import web
+
+
+async def handle_health(request):
+    return web.Response(text="OK")
+
+
+async def start_server():
+    app = web.Application()
+    app.router.add_get("/", handle_health)
+    runner = web.AppRunner(app)
+    await runner.setup()
+    port = int(os.environ.get("PORT", 10000))
+    site = web.TCPSite(runner, "0.0.0.0", port)
+    await site.start()
+
+
+async def run_both():
+    await asyncio.gather(main(), start_server())
 
 
 if __name__ == "__main__":
-    asyncio.run(main())
+    asyncio.run(run_both())
+
